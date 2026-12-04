@@ -1,11 +1,58 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 )
 
+// part2
 func main() {
+	lines := strings.Split(strings.TrimSpace(inputString), "\n")
+
+	counts := make(map[string]int)
+	for _, line := range lines {
+		id := strings.TrimSpace(line)
+		if id != "" {
+			counts[id]++
+		}
+	}
+
+	type item struct {
+		id    string
+		count int
+	}
+	var items []item
+	for id, count := range counts {
+		items = append(items, item{id: id, count: count})
+	}
+
+	for i := 0; i < len(items)-1; i++ {
+		minIdx := i
+		for j := i + 1; j < len(items); j++ {
+			if items[j].count < items[minIdx].count {
+				minIdx = j
+			}
+		}
+		items[i], items[minIdx] = items[minIdx], items[i]
+	}
+
+	answerTotal := 1
+	limit := 3
+	if len(items) < limit {
+		limit = len(items)
+	}
+
+	for i := 0; i < limit; i++ {
+		fmt.Printf("%s, %d\n", items[i].id, items[i].count)
+		idInt, _ := strconv.Atoi(items[i].id)
+		answerTotal *= idInt
+	}
+
+	fmt.Println("Final Answer:", answerTotal)
+}
+
+func mainPart1() {
 	inputArray := strings.Split(inputString, "\n")
 	idTotals := map[string]int{}
 	topTotals := map[string]int{}
